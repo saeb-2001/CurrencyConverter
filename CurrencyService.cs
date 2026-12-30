@@ -5,7 +5,7 @@ using System.Text.Json;
 
 namespace CurrencyConverter
 {
-    public class CurrencyService
+    public class CurrencyService: ICurrencyService
     {
         public SortedList<DateTime, ExchangeRateDay> Days { get; set; }
         public List<Tuple<string, string>> Favorites { get; set; }
