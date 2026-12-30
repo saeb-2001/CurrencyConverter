@@ -4,27 +4,41 @@ using System.Windows.Forms;
 
 namespace CurrencyConverter
 {
-    public class LoginForm : Form
+    public class LoginForm : BaseForm
     {
+        protected override string ScreenTitle { get { return "تسجيل الدخول"; } }
+
         private TextBox txtUser;
         private TextBox txtPass;
 
         public LoginForm()
         {
-            Text = "Login";
-            Width = 350;
-            Height = 250;
-            StartPosition = FormStartPosition.CenterScreen;
+            Text = ScreenTitle;
+            Width = 420;
+            Height = 320;
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false;
 
-            Label lblUser = new Label { Text = "Username:", Left = 30, Top = 30, Width = 80 };
-            txtUser = new TextBox { Left = 120, Top = 30, Width = 170 };
+            Label lblTitle = new Label
+            {
+                Text = "نظام تحويل العملات",
+                Left = 60, Top = 25, Width = 300, Height = 40,
+                Font = new Font("Segoe UI", 18, FontStyle.Bold),
+                TextAlign = ContentAlignment.MiddleCenter
+            };
 
-            Label lblPass = new Label { Text = "Password:", Left = 30, Top = 75, Width = 80 };
-            txtPass = new TextBox { Left = 120, Top = 75, Width = 170, UseSystemPasswordChar = true };
+            Label lblUser = new Label { Text = "اسم المستخدم:", Left = 40, Top = 95, Width = 110 };
+            txtUser = new TextBox { Left = 160, Top = 92, Width = 200 };
 
-            Button btnLogin = new Button { Text = "Login", Left = 120, Top = 125, Width = 170, Height = 35 };
+            Label lblPass = new Label { Text = "كلمة المرور:", Left = 40, Top = 145, Width = 110 };
+            txtPass = new TextBox { Left = 160, Top = 142, Width = 200, UseSystemPasswordChar = true };
+
+            Button btnLogin = new Button { Text = "تسجيل الدخول", Left = 160, Top = 200, Width = 200, Height = 42 };
             btnLogin.Click += BtnLogin_Click;
 
+            AcceptButton = btnLogin;
+
+            Controls.Add(lblTitle);
             Controls.Add(lblUser);
             Controls.Add(txtUser);
             Controls.Add(lblPass);
@@ -34,15 +48,16 @@ namespace CurrencyConverter
 
         private void BtnLogin_Click(object sender, EventArgs e)
         {
-            if (txtUser.Text == "Admin" && txtPass.Text == "123")
+            if (txtUser.Text.Trim() == "Admin" && txtPass.Text == "123")
             {
-                MainForm main = new MainForm();
-                main.Show();
-                Hide();
+                DialogResult = DialogResult.OK;
+                Close();
             }
             else
             {
-                MessageBox.Show("Invalid username or password");
+                MessageBox.Show("اسم المستخدم أو كلمة المرور غير صحيحة.");
+                txtPass.Clear();
+                txtPass.Focus();
             }
         }
     }
