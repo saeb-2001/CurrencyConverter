@@ -477,5 +477,103 @@ namespace CurrencyConverter
             pnlChart.Left = 30; pnlChart.Top = 220; pnlChart.Width = 740; pnlChart.Height = 360;
             pnlChart.BackColor = Color.White;
             pnlChart.BorderStyle = BorderStyle.FixedSingle;
-            pnlChart.Paint += PnlChart_Paint;
+            pnlChart.Paint += PnlChart_Paint;             pnlAnalysis.Controls.Add(pnlChart);
+
+            FillDates();
+            FillChartCurrencies();
+        }
+
+        private void FillChartCurrencies()
+        {
+            string selected = cmbChart.SelectedItem == null ? "ILS" : cmbChart.SelectedItem.ToString();
+            cmbChart.Items.Clear();
+            if (service.Days.Count > 0)
+            {
+                foreach (string code in service.Days[LatestDate()].Rates.Keys)
+                    if (code != "USD") cmbChart.Items.Add(code);
+            }
+            if (cmbChart.Items.Count > 0)
+                cmbChart.SelectedItem = cmbChart.Items.Contains(selected) ? selected : cmbChart.Items[0];
+        }
+
+        private void BtnShowChart_Click(object sender, EventArgs e)
+        {
+            chartData.Clear();
+            if (cmbFromDate.SelectedItem == null || cmbToDate.SelectedItem == null || cmbChart.SelectedItem == null)
+            {
+                lblStats.Text = "لا توجد بيانات متاحة.";
+                pnlChart.Invalidate();
+                return;
+            }
+            DateTime from = DateTime.Parse(cmbFromDate.SelectedItem.ToString());
+            DateTime to = DateTime.Parse(cmbToDate.SelectedItem.ToString());
+            if (from > to)
+            {
+                MessageBox.Show("تاريخ البداية يجب أن يكون قبل تاريخ النهاية أو يساويه.");
+                return;
+            }
+            string currency = cmbChart.SelectedItem.ToString();
+            foreach (var day in service.Days.Values)
+            {
+                if (day.Date >= from && day.Date <= to && day.Rates.ContainsKey(currency))
+                    chartData.Add(new KeyValuePair<DateTime, decimal>(day.Date, day.GetRate(currency)));
+            }
+            if (chartData.Count == 0)
+            {
+                lblStats.Text = "لا توجد بيانات لهذه العملة في الفترة المحددة.";
+                pnlChart.Invalidate();
+                return;
+            }
+            decimal min = decimal.MaxValue, max = decimal.MinValue, sum = 0;
+            foreach (var point in chartData)
+            {
+                if (point.Value < min) min = point.Value;
+                if (point.Value > max) max = point.Value;
+                sum += point.Value;
+            }
+            decimal avg = sum / chartData.Count;
+            lblStats.Text = "عدد الأيام: " + chartData.Count +
+                "   أدنى سعر: " + min.ToString("0.0000") +
+                "   أعلى سعر: " + max.ToString("0.0000") +
+                "   المتوسط: " + avg.ToString("0.0000");
+            pnlChart.Invalidate();
+        }
+
+        private void PnlChart_Paint(object sender, PaintEventArgs e)
+        {
+            if (chartData.Count == 0)
+            {
+                e.Graphics.DrawString("اختر الفترة والعملة ثم اضغط عرض الرسم", Font, Brushes.Gray, 30, 30);
+                return;
+            }
+            decimal min = decimal.MaxValue, max = decimal.MinValue;
+            foreach (var point in chartData)
+            {
+                if (point.Value < min) min = point.Value;
+                if (point.Value > max) max = point.Value;
+            }
+            if (max == min) max = min + 1;
+
+            int left = 60, right = pnlChart.Width - 40, top = 30, bottom = pnlChart.Height - 50;
+            e.Graphics.DrawLine(Pens.Gray, left, top, left, bottom);
+            e.Graphics.DrawLine(Pens.Gray, left, bottom, right, bottom);
+            e.Graphics.DrawString(max.ToString("0.0000"), Font, Brushes.Black, 2, top - 8);
+            e.Graphics.DrawString(min.ToString("0.0000"), Font, Brushes.Black, 2, bottom - 8);
+
+            List<PointF> points = new List<PointF>();
+            for (int i = 0; i < chartData.Count; i++)
+            {
+                float x = chartData.Count == 1 ? (left + right) / 2
+                    : left + i * (right - left) / (float)(chartData.Count - 1);
+                float y = bottom - (float)((chartData[i].Value - min) / (max - min)) * (bottom - top);
+                points.Add(new PointF(x, y));
+                e.Graphics.DrawString(chartData[i].Key.ToString("MM-dd"), Font, Brushes.Black, x - 18, bottom + 8);
+            }
+            if (points.Count > 1)
+                e.Graphics.DrawLines(new Pen(Color.Blue, 2), points.ToArray());
+            foreach (PointF p in points)
+                e.Graphics.FillEllipse(Brushes.Red, p.X - 4, p.Y - 4, 8, 8);
+        }
+    }
+}
        
