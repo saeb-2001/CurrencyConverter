@@ -10,7 +10,22 @@ namespace CurrencyConverter
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new LoginForm());
+
+            while (true)
+            {
+                using (LoginForm login = new LoginForm())
+                {
+                    if (login.ShowDialog() != DialogResult.OK)
+                        break;
+                }
+
+                using (MainForm main = new MainForm())
+                {
+                    main.ShowDialog();
+                    if (!main.LoggedOut)
+                        break;
+                }
+            }
         }
     }
 }
