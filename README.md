@@ -45,10 +45,10 @@ Visual Programming Final Project - C# Windows Forms
 | Valid login | Admin / 123 | Main screen opens | Pass |
 | Invalid login | Admin / 000 | Error message appears | Pass |
 | Load data | Open Rates screen | 5 days of rates shown in table | Pass |
-| Conversion | 100 USD to EUR | Converted amount shown | Pass |
+| Conversion | 100 USD to ILS | Converted amount shown | Pass |
 | Same currency | 50 USD to USD | Result is 50 | Pass |
-| Add favorite | USD to EUR | Pair appears in Favorites | Pass |
-| Statistics | EUR vs USD | Min, Max, Average and chart shown | Pass |
+| Add favorite | USD to ILS | Pair appears in Favorites | Pass |
+| Statistics | ILS vs USD | Min, Max, Average and chart shown | Pass |
 | Logout | Click Logout | Back to login screen | Pass |
 
 ## References
